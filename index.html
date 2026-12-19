@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailCraft AI - Professional Email Generator</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1c2333;
+    --muted: #5d6679;
+    --line: #dde2ee;
+    --accent: #4457e6;
+    --accent-ink: #ffffff;
+    --accent-soft: #e8ebff;
+    --ok: #12805c;
+    --warn: #9a5b00;
+    --warn-soft: #fff3dc;
+    --danger: #b42318;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 8px 24px rgba(20, 30, 60, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1320;
+      --card: #171c2e;
+      --ink: #e8ecf8;
+      --muted: #9aa4bd;
+      --line: #2a3150;
+      --accent: #7686ff;
+      --accent-ink: #0d1020;
+      --accent-soft: #232a52;
+      --ok: #4cd6a1;
+      --warn: #f2b45a;
+      --warn-soft: #3a2d12;
+      --danger: #ff8a7d;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 20px;
+  }
+  .brand h1 { margin: 0; font-size: 20px; line-height: 1.2; }
+  .brand p { margin: 0; color: var(--muted); font-size: 13px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    border: 1px solid transparent; border-radius: 10px; padding: 10px 16px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn.secondary { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 500; }
+  .btn.secondary:hover { background: var(--accent-soft); }
+  .btn.small { padding: 7px 12px; font-size: 13.5px; }
+  .pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px;
+  }
+  .pill .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  .pill.on .dot { background: var(--ok); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 20px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 16px; }
+
+  .tabs { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; border: 0; background: transparent; color: var(--muted);
+    padding: 9px 10px; border-radius: 9px; font-weight: 600;
+  }
+  .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 5px; }
+  .field .hint { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  input[type=text], input[type=date], input[type=password], select, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  .divider { height: 1px; background: var(--line); margin: 6px 0 16px; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 10px; font-weight: 700; }
+
+  .output .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
+  .output .empty strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 16px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin: 6px 0 12px; }
+  .badge { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  #body { min-height: 340px; line-height: 1.6; }
+  .notice { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 12px; }
+  .out-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+  dialog {
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink);
+    padding: 22px; width: min(520px, calc(100vw - 32px)); box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgba(10, 14, 28, .55); }
+  dialog h3 { margin: 0 0 6px; }
+  dialog p { color: var(--muted); margin: 0 0 14px; font-size: 13.5px; }
+  .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .hist-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
+  .hist-list li { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+  .hist-list button { width: 100%; text-align: left; background: none; border: 0; color: var(--ink); padding: 10px 12px; border-radius: 10px; }
+  .hist-list button:hover { background: var(--accent-soft); }
+  .hist-list small { color: var(--muted); display: block; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px;
+    opacity: 0; pointer-events: none; transition: .2s; font-size: 14px; max-width: calc(100vw - 32px); z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  [hidden] { display: none !important; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12.5px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">M</div>
+      <div>
+        <h1>MailCraft AI</h1>
+        <p>Professional, error-free emails from a few simple inputs</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary small" id="historyBtn" type="button">History</button>
+      <button class="pill" id="modePill" type="button" title="Open AI settings"><span class="dot"></span><span id="modeText">Template mode</span></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-label="Email inputs">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabGen" aria-selected="true" aria-controls="genForm" type="button">Generate email</button>
+        <button class="tab" role="tab" id="tabImp" aria-selected="false" aria-controls="impForm" type="button">Improve my draft</button>
+      </div>
+
+      <form id="genForm" novalidate>
+        <div class="field">
+          <label for="type">What kind of email?</label>
+          <select id="type"></select>
+        </div>
+        <div id="typeFields"></div>
+
+        <div class="divider"></div>
+        <div class="section-label">People</div>
+        <div class="row">
+          <div class="field">
+            <label for="recipient">Recipient</label>
+            <input type="text" id="recipient" placeholder="e.g. Dr. Kumar / Hiring Manager">
+          </div>
+          <div class="field">
+            <label for="sender">Your name</label>
+            <input type="text" id="sender" placeholder="e.g. Priya Raman">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone (optional)</label>
+            <input type="text" id="phone" placeholder="e.g. +91 98765 43210">
+          </div>
+          <div class="field">
+            <label for="email">Your email (optional)</label>
+            <input type="text" id="email" placeholder="e.g. priya@email.com">
+          </div>
+        </div>
+        <div class="field">
+          <label for="details">Anything else to include? (optional)</label>
+          <textarea id="details" placeholder="Extra points, in plain words. The generator will turn them into proper sentences."></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="tone">Tone</label>
+            <select id="tone">
+              <option value="formal">Formal</option>
+              <option value="polite">Polite and warm</option>
+              <option value="friendly">Friendly</option>
+              <option value="persuasive">Persuasive</option>
+              <option value="concise">Short and direct</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="length">Length</label>
+            <select id="length">
+              <option value="short">Short</option>
+              <option value="medium" selected>Medium</option>
+              <option value="long">Detailed</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" id="genBtn" type="submit">Generate email</button>
+      </form>
+
+      <form id="impForm" hidden novalidate>
+        <div class="field">
+          <label for="draft">Paste your rough draft</label>
+          <textarea id="draft" style="min-height:230px" placeholder="e.g. hi sir, i want leave tomorow becuase i have fever. pls approve. thx"></textarea>
+          <div class="hint">Fixes grammar, spelling and structure. Connect AI in settings for a full professional rewrite.</div>
+        </div>
+        <div class="field">
+          <label for="impTone">Tone</label>
+          <select id="impTone">
+            <option value="formal">Formal</option>
+            <option value="polite">Polite and warm</option>
+            <option value="friendly">Friendly</option>
+            <option value="persuasive">Persuasive</option>
+            <option value="concise">Short and direct</option>
+          </select>
+        </div>
+        <button class="btn" id="impBtn" type="submit">Polish my email</button>
+      </form>
+    </section>
+
+    <section class="card output" aria-label="Generated email" aria-live="polite">
+      <h2>Your email</h2>
+      <div class="empty" id="empty">
+        <strong>Nothing generated yet</strong>
+        Fill in the form and press Generate. Your email will appear here, ready to edit.
+      </div>
+      <div id="result" hidden>
+        <div class="notice" id="notice" hidden></div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="body">Message</label>
+          <textarea id="body"></textarea>
+        </div>
+        <div class="meta"><span id="wc"></span><span class="badge" id="srcBadge"></span></div>
+        <div class="out-actions">
+          <button class="btn small" id="copyBtn" type="button">Copy email</button>
+          <button class="btn secondary small" id="regenBtn" type="button">Regenerate</button>
+          <button class="btn secondary small" id="mailBtn" type="button">Open in mail app</button>
+          <button class="btn secondary small" id="dlBtn" type="button">Download .txt</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>You can edit the generated text directly. Always review an email before sending it.</footer>
+</div>
+
+<dialog id="settings">
+  <h3>AI settings</h3>
+  <p>Add a free Google Gemini API key to turn on real generative AI. Without a key, the app uses its built-in templates. Get a key at aistudio.google.com/apikey.</p>
+  <div class="field">
+    <label for="apiKey">Gemini API key</label>
+    <input type="password" id="apiKey" autocomplete="off" placeholder="Paste your key">
+    <div class="hint">Stored only in this browser (localStorage). It is sent only to Google's API.</div>
+  </div>
+  <div class="field">
+    <label for="model">Model</label>
+    <input type="text" id="model" placeholder="gemini-2.5-flash">
+    <div class="hint">If you see a "model not found" error, enter a current model name from Google AI Studio.</div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn secondary small" id="clearKey" type="button">Remove key</button>
+    <button class="btn secondary small" id="closeSettings" type="button">Cancel</button>
+    <button class="btn small" id="saveSettings" type="button">Save</button>
+  </div>
+</dialog>
+
+<dialog id="historyDlg">
+  <h3>Recent emails</h3>
+  <p>Saved in this browser only. Click one to reopen it.</p>
+  <ul class="hist-list" id="histList"></ul>
+  <div class="dlg-actions">
+    <button class="btn secondary small" id="clearHist" type="button">Clear history</button>
+    <button class="btn small" id="closeHist" type="button">Close</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ================= ENGINE START (pure logic, no DOM) ================= */
+const cap = s => { s = (s || '').trim(); return s ? s[0].toUpperCase() + s.slice(1) : ''; };
+const lc = s => {
+  s = (s || '').trim();
+  if (!s) return '';
+  if (/^I(\s|'|$)/.test(s)) return s;
+  if (s.length > 1 && /[A-Z]/.test(s[1])) return s;
+  return s[0].toLowerCase() + s.slice(1);
+};
+const stripEnd = s => (s || '').trim().replace(/[.!?,;:\s]+$/, '');
+const sentence = s => { s = cap(s); return s && !/[.!?]$/.test(s) ? s + '.' : s; };
+const fmtDate = v => {
+  if (!v) return '';
+  const d = new Date(v + 'T00:00:00');
+  return isNaN(d) ? v : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const para = (...parts) => parts.filter(Boolean).join(' ');
+const P = (text, level = 1) => (text ? { text, level } : null);
+
+const TONES = {
+  formal: {
+    label: 'Formal',
+    greet: n => `Dear ${n},`,
+    hope: 'I hope this message finds you well.',
+    close: ['Thank you for your time and consideration.'],
+    sign: 'Best Regards,'
+  },
+  polite: {
+    label: 'Polite and warm',
+    greet: n => `Dear ${n},`,
+    hope: 'I hope you are doing well.',
+    close: ['Thank you so much for your time and support. I truly appreciate it.', 'I would be very grateful for your help with this. Thank you for your time.'],
+    sign: 'Warm regards,'
+  },
+  friendly: {
+    label: 'Friendly',
+    greet: n => (n === 'Sir/Madam' ? 'Hello,' : `Hi ${n},`),
+    hope: 'Hope you are having a great day!',
+    close: ['Thanks a lot for your time!', 'Thanks so much, I really appreciate it!'],
+    sign: 'Best wishes,'
+  },
+  persuasive: {
+    label: 'Persuasive',
+    greet: n => `Dear ${n},`,
+    hope: null,
+    close: ['I would be grateful for a favourable response and look forward to hearing from you soon.', 'I am confident this is worth your attention, and I look forward to your positive reply.'],
+    sign: 'Sincerely,'
+  },
+  concise: {
+    label: 'Short and direct',
+    greet: n => (n === 'Sir/Madam' ? 'Hello,' : `Hello ${n},`),
+    hope: null,
+    close: ['Thank you.', 'Thanks for your time.'],
+    sign: 'Regards,'
+  }
+};
+
+const TYPES = {
+  job: {
+    label: 'Job application',
+    recipient: 'Hiring Manager',
+    noHope: true,
+    fields: [
+      { id: 'position', label: 'Position applying for', placeholder: 'e.g. HR Executive' },
+      { id: 'company', label: 'Company', placeholder: 'e.g. TCS' },
+      { id: 'qualification', label: 'Qualification', placeholder: 'e.g. my MBA in Human Resource Management', hint: 'Becomes "I have completed ..."' },
+      { id: 'experience', label: 'Experience', placeholder: 'e.g. 2 years of experience in HR recruitment and talent acquisition', hint: 'Becomes "... and have ..."' },
+      { id: 'skills', label: 'Key skills', placeholder: 'e.g. communication, teamwork, problem-solving, and recruitment', hint: 'Becomes "I have good ... skills."' },
+      { id: 'extra', label: 'Additional knowledge (optional)', placeholder: 'e.g. basic knowledge of Python and SQL', hint: 'Becomes "I also have ..."' }
+    ],
+    build(d) {
+      const pos = stripEnd(d.position);
+      const co = stripEnd(d.company);
+      const qual = stripEnd(d.qualification);
+      const exp = stripEnd(d.experience);
+      let background = '';
+      if (qual && exp) background = `I have completed ${qual} and have ${exp}.`;
+      else if (qual) background = `I have completed ${qual}.`;
+      else if (exp) background = `I have ${exp}.`;
+      return {
+        subject: `Application for ${pos || 'Job Opening'}${co ? ' - ' + co : ''}`,
+        items: [
+          P(para(`I am writing to apply for the ${pos || 'advertised'} position${co ? ` at ${co}` : ''}.`, background)),
+          P(para(d.skills && `I have good ${stripEnd(d.skills).replace(/\s+skills$/i, '')} skills.`, d.extra && `I also have ${stripEnd(d.extra)}.`)),
+          P(d.details && sentence(d.details)),
+          P(`I am interested in joining ${co || 'your organization'} and contributing my skills to ${co ? 'your organization' : 'your team'}.`, 2),
+          P('Please find my resume attached for your consideration. I look forward to hearing from you.')
+        ]
+      };
+    }
+  },
+  leave: {
+    label: 'Leave request',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'who', label: 'I am a', type: 'select', options: ['Student', 'Employee'] },
+      { id: 'leaveType', label: 'Type of leave', type: 'select', options: ['Casual leave', 'Sick leave', 'Medical leave', 'Personal leave', 'Emergency leave', 'Annual leave'] },
+      { id: 'from', label: 'From', type: 'date' },
+      { id: 'to', label: 'To', type: 'date' },
+      { id: 'reason', label: 'Reason', placeholder: 'e.g. fever, a family function', hint: 'Keep it a short phrase. It follows "due to ..."' }
+    ],
+    build(d) {
+      const f = fmtDate(d.from), t = fmtDate(d.to);
+      let when = '';
+      if (f && t) when = f === t ? ` on ${f}` : ` from ${f} to ${t}`;
+      else if (f) when = ` from ${f}`;
+      else if (t) when = ` until ${t}`;
+      const type = lc(d.leaveType) || 'leave';
+      const student = d.who !== 'Employee';
+      return {
+        subject: `${(d.leaveType || 'Leave').replace(/\b[a-z]/g, c => c.toUpperCase())} Request${f ?' - ' + f + (t && t !== f ? ' to ' + t : '') : ''}`,
+        items: [
+          P(`I am writing to request ${type}${when}${d.reason ? ` due to ${stripEnd(d.reason)}` : ''}.`),
+          P(student
+            ? 'I will make sure to catch up on all missed classes, notes and assignments after I return.'
+            : 'I will complete or hand over my pending tasks before I leave and will remain reachable for any urgent matters.', 2),
+          P(d.details && sentence(d.details)),
+          P('I kindly request you to grant me leave for this period.', 1)
+        ]
+      };
+    }
+  },
+  permission: {
+    label: 'College permission',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'course', label: 'Your course and year', placeholder: 'e.g. B.E. Computer Science, III Year' },
+      { id: 'permissionFor', label: 'Permission needed to', placeholder: 'e.g. attend a national-level hackathon', hint: 'Start with a verb. It follows "request your permission to ..."' },
+      { id: 'date', label: 'Date (optional)', type: 'date' },
+      { id: 'benefit', label: 'How will it help you? (optional)', placeholder: 'e.g. gain practical exposure to real-world problems', hint: 'Start with a verb. It follows "will help me ..."' }
+    ],
+    build(d) {
+      const pf = stripEnd(d.permissionFor);
+      const dt = fmtDate(d.date);
+      return {
+        subject: `Request for Permission${pf ? ' to ' + lc(pf).replace(/^to\s+/i, '') : ''}`.slice(0, 90),
+        items: [
+          P(para(d.sender && `I am ${d.sender}${d.course ? `, a student of ${stripEnd(d.course)}` : ''}.`, !d.sender && d.course && `I am a student of ${stripEnd(d.course)}.`)),
+          P(`I am writing to request your permission to ${pf ? lc(pf).replace(/^to\s+/i, '') : 'attend an event'}${dt ? ` on ${dt}` : ''}.`),
+          P(d.benefit && `This opportunity will help me ${lc(stripEnd(d.benefit)).replace(/^to\s+/i, '')}.`, 2),
+          P(d.details && sentence(d.details)),
+          P('I assure you that I will take responsibility for any missed academic work and will follow all college rules during this period.', 3),
+          P('I kindly request you to grant me permission.', 1)
+        ]
+      };
+    }
+  },
+  business: {
+    label: 'Business inquiry / proposal',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'purpose', label: 'Purpose of the email', placeholder: 'e.g. a partnership proposal for supplying software services', hint: 'It follows "I am writing to you regarding ..."' },
+      { id: 'company', label: 'Your company / organisation (optional)', placeholder: 'e.g. BrightLeaf Technologies' }
+    ],
+    build(d) {
+      const purpose = stripEnd(d.purpose);
+      return {
+        subject: cap(purpose) ? cap(purpose).slice(0, 80) : 'Business Inquiry',
+        items: [
+          P(`I am writing to you regarding ${purpose || 'a potential business opportunity'}.`),
+          P(d.company && `I represent ${stripEnd(d.company)}, and we believe there is a strong opportunity for us to work together.`, 2),
+          P(d.details && sentence(d.details)),
+          P('We are committed to quality, reliability and building long-term partnerships with our clients.', 3),
+          P('Could we schedule a brief call or meeting at your convenience to discuss this further?')
+        ]
+      };
+    }
+  },
+  followup: {
+    label: 'Follow-up',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'topic', label: 'What are you following up on?', placeholder: 'e.g. my application for the Data Analyst role' },
+      { id: 'when', label: 'Date of last contact (optional)', type: 'date' }
+    ],
+    build(d) {
+      const when = fmtDate(d.when);
+      const topic = stripEnd(d.topic);
+      return {
+        subject: `Follow-up: ${cap(topic) || 'Previous Conversation'}`.slice(0, 90),
+        items: [
+          P(`I am following up on ${topic || 'our previous conversation'}${when ? `, which we discussed on ${when}` : ''}.`),
+          P(d.details && sentence(d.details)),
+          P('I understand you may be busy, and I appreciate your time.', 3),
+          P('I would be grateful if you could share an update on the current status at your earliest convenience.')
+        ]
+      };
+    }
+  },
+  complaint: {
+    label: 'Complaint',
+    recipient: 'Customer Support Team',
+    noHope: true,
+    fields: [
+      { id: 'issue', label: 'What went wrong?', placeholder: 'e.g. the delayed delivery of my order', hint: 'It follows "an issue regarding ..."' },
+      { id: 'ref', label: 'Order / reference number (optional)', placeholder: 'e.g. ORD-48213' },
+      { id: 'resolution', label: 'What do you want them to do?', placeholder: 'e.g. refund the amount or deliver the product within three days', hint: 'Start with a verb. It follows "I request that you ..."' }
+    ],
+    build(d) {
+      const issue = stripEnd(d.issue);
+      return {
+        subject: `Complaint regarding ${issue || 'your service'}${d.ref ? ' (' + stripEnd(d.ref) + ')' : ''}`.slice(0, 100),
+        items: [
+          P(`I am writing to bring to your attention an issue regarding ${issue || 'your service'}${d.ref ? ` (reference: ${stripEnd(d.ref)})` : ''}.`),
+          P(d.details && sentence(d.details)),
+          P('This has caused me considerable inconvenience, and I believe it needs prompt attention.', 3),
+          P(d.resolution ? `I request that you ${lc(stripEnd(d.resolution)).replace(/^to\s+/i, '')}.` : 'I request that you look into the matter and resolve it at the earliest.')
+        ]
+      };
+    }
+  },
+  thanks: {
+    label: 'Thank-you note',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'thanksFor', label: 'What are you thankful for?', placeholder: 'e.g. the opportunity to interview for the Analyst role', hint: 'It follows "my sincere gratitude for ..."' }
+    ],
+    build(d) {
+      const tf = stripEnd(d.thanksFor);
+      return {
+        subject: `Thank You${tf ? ' - ' + cap(tf) : ''}`.slice(0, 90),
+        noClose: true,
+        items: [
+          P(`I would like to express my sincere gratitude for ${tf || 'your time and support'}.`),
+          P(d.details && sentence(d.details)),
+          P('Your guidance and encouragement have meant a great deal to me.', 3),
+          P('Thank you once again. I look forward to staying in touch.')
+        ]
+      };
+    }
+  },
+  resignation: {
+    label: 'Resignation letter',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'position', label: 'Your current position', placeholder: 'e.g. Software Engineer' },
+      { id: 'company', label: 'Company (optional)', placeholder: 'e.g. TechNova Solutions' },
+      { id: 'lastDay', label: 'Last working day', type: 'date' },
+      { id: 'reason', label: 'Reason (optional)', placeholder: 'e.g. to pursue higher studies', hint: 'Start with a verb. It follows "I have decided ..."' }
+    ],
+    build(d) {
+      const ld = fmtDate(d.lastDay);
+      return {
+        subject: `Resignation - ${stripEnd(d.position) || 'Notice of Resignation'}`,
+        items: [
+          P(`I am writing to formally resign from my position${d.position ? ` as ${stripEnd(d.position)}` : ''}${d.company ? ` at ${stripEnd(d.company)}` : ''}${ld ? `, with my last working day being ${ld}` : ''}.`),
+          P(d.reason && `I have decided ${lc(stripEnd(d.reason))}.`, 2),
+          P(d.details && sentence(d.details)),
+          P('I am grateful for the opportunities and support I have received during my time here.', 2),
+          P('I will ensure a smooth handover of my responsibilities and will be happy to help during the transition.')
+        ]
+      };
+    }
+  },
+  custom: {
+    label: 'Something else',
+    recipient: 'Sir/Madam',
+    fields: [
+      { id: 'purpose', label: 'What is this email about?', placeholder: 'e.g. requesting a recommendation letter from my professor', hint: 'It follows "I am writing to ask about / regarding ..."' }
+    ],
+    build(d) {
+      const purpose = stripEnd(d.purpose);
+      return {
+        subject: cap(purpose) ? cap(purpose).slice(0, 80) : 'Regarding Your Time',
+        items: [
+          P(`I am writing regarding ${purpose || 'a matter I would like to discuss'}.`),
+          P(d.details && sentence(d.details)),
+          P('Please let me know if you need any further information from my side.', 2)
+        ]
+      };
+    }
+  }
+};
+
+function generateTemplate(typeKey, data, toneKey, lengthKey) {
+  const type = TYPES[typeKey] || TYPES.custom;
+  const T = TONES[toneKey] || TONES.formal;
+  const lvl = { short: 1, medium: 2, long: 3 }[lengthKey] || 2;
+  const d = {};
+  Object.keys(data).forEach(k => { d[k] = (data[k] || '').trim(); });
+  const r = type.build(d);
+  const name = d.recipient || type.recipient;
+  const paras = [];
+  if (T.hope && lvl >= 2 && !type.noHope) paras.push(T.hope);
+  r.items.filter(it => it && it.text && it.level <= lvl).forEach(it => paras.push(it.text));
+  if (!r.noClose) paras.push(pick(T.close));
+  const body = `${T.greet(name)}\n\n${paras.join('\n\n')}\n\n${T.sign}\n${d.sender || '[Your Name]'}\n${d.phone || '[Phone Number]'}\n${d.email || '[Email Address]'}`;
+  return { subject: r.subject, body };
+}
+
+const FIXES = {
+  teh: 'the', recieve: 'receive', recieved: 'received', adress: 'address', sincerly: 'sincerely',
+  definately: 'definitely', seperate: 'separate', occured: 'occurred', untill: 'until', wich: 'which',
+  becuase: 'because', becouse: 'because', thier: 'their', alot: 'a lot', tomorow: 'tomorrow', tommorow: 'tomorrow',
+  pls: 'please', plz: 'please', thx: 'thanks', u: 'you', ur: 'your', dont: "don't", cant: "can't",
+  wont: "won't", im: "I'm", ive: "I've", didnt: "didn't", doesnt: "doesn't", isnt: "isn't", wasnt: "wasn't",
+  i: 'I', "i'm": "I'm", "i've": "I've", "i'll": "I'll", "i'd": "I'd", assigment: 'assignment', managment: 'management',
+  informations: 'information', enquiry: 'enquiry', regreds: 'regards', regads: 'regards'
+};
+
+function polishOffline(text, toneKey) {
+  const T = TONES[toneKey] || TONES.formal;
+  let t = (text || '').replace(/\r/g, '').trim();
+  if (!t) return '';
+  t = t.replace(/[ \t]+/g, ' ');
+  t = t.replace(/\b[A-Za-z']+\b/g, w => {
+    const f = FIXES[w.toLowerCase()];
+    if (!f) return w;
+    return w === w.toUpperCase() && w.length > 2 ? f.toUpperCase() : f;
+  });
+  t = t.replace(/\s+([,.!?;:])/g, '$1').replace(/([,;])(?=[^\s\d])/g, '$1 ');
+  t = t.split(/(\s+)/).map(tok => (/^[A-Za-z]{3,}\.[A-Za-z]{3,}$/.test(tok) && !/\.(com|org|net|edu|gov|co|in|io|info)$/i.test(tok)) ? tok.replace('.', '. ') : tok).join('');
+  t = t.replace(/!{2,}/g, '!').replace(/\?{2,}/g, '?').replace(/\.{4,}/g, '...');
+  const lines = t.split('\n').map(l => l.trim());
+  const out = lines.map(l => {
+    if (!l) return l;
+    l = l.replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    const words = l.split(/\s+/).length;
+    if (words >= 6 && !/[.!?:,]$/.test(l)) l += '.';
+    return l;
+  });
+  let body = out.join('\n').replace(/\n{3,}/g, '\n\n');
+  const hasGreeting = /^(dear|hi|hello|respected|good (morning|afternoon|evening))\b/i.test(body);
+  const hasSign = /(regards|sincerely|thanks|thank you|best wishes|yours)[,.!]?\s*(\n|$)/i.test(body.slice(-120));
+  if (!hasGreeting) body = `${T.greet('Sir/Madam')}\n\n${body}`;
+  if (!hasSign) body = `${body}\n\n${T.sign}\n[Your Name]`;
+  return body;
+}
+
+function parseEmail(text) {
+  let t = (text || '').replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/i, '').trim();
+  const m = t.match(/^\s*\**subject\**\s*:\s*\**\s*(.+)$/im);
+  let subject = '';
+  if (m) {
+    subject = m[1].replace(/\*+/g, '').trim();
+    t = t.replace(m[0], '').trim();
+  }
+  return { subject, body: t };
+}
+
+function buildGeneratePrompt(typeKey, data, toneKey, lengthKey) {
+  const type = TYPES[typeKey] || TYPES.custom;
+  const lengthGuide = { short: 'short (about 3 to 5 sentences)', medium: 'medium (2 to 3 short paragraphs)', long: 'detailed (3 to 4 paragraphs)' }[lengthKey] || 'medium';
+  const lines = [];
+  type.fields.forEach(f => {
+    let v = (data[f.id] || '').trim();
+    if (v && f.type === 'date') v = fmtDate(v);
+    if (v) lines.push(`- ${f.label}: ${v}`);
+  });
+  if (data.details) lines.push(`- Extra points to include: ${data.details.trim()}`);
+  return [
+    `Write a ${type.label.toLowerCase()} email.`,
+    `Tone: ${(TONES[toneKey] || TONES.formal).label}.`,
+    `Length: ${lengthGuide}.`,
+    `Recipient: ${data.recipient || type.recipient}.`,
+    `Sender name: ${data.sender || '[Your Name]'}.`,
+    `Under the sender name, add these two lines: "${(data.phone || '').trim() || '[Phone Number]'}" and "${(data.email || '').trim() || '[Email Address]'}".`,
+    'Details provided by the sender:',
+    lines.length ? lines.join('\n') : '- (none, keep it general)'
+  ].filter(Boolean).join('\n');
+}
+
+const SYSTEM_PROMPT = 'You are an expert professional-writing assistant. Write clear, polite, grammatically perfect emails that sound natural and human, in the requested tone and length. ' +
+  'Never invent facts, names, dates, numbers or attachments that were not provided; if essential information is missing, use a short placeholder in square brackets. ' +
+  'Output format: first line "Subject: <subject>", then a blank line, then the full email with greeting and sign-off. Plain text only. No markdown, no commentary, no explanations.';
+const IMPROVE_PROMPT = 'You are an expert editor. Rewrite the user\'s draft email so it is professional, grammatically correct, well structured and in the requested tone. ' +
+  'Keep the original meaning and every fact; do not add new facts. Add a greeting and sign-off if missing, using [Your Name] if no name is given. ' +
+  'Output format: first line "Subject: <subject>", then a blank line, then the full email. Plain text only. No markdown, no commentary.';
+/* ================= ENGINE END ================= */
+
+/* ================= UI ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const LS = {
+  get(k, fb) { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+let lastRun = null;
+let toastTimer;
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function hasKey() { return !!LS.get('mc_key', ''); }
+function refreshMode() {
+  const on = hasKey();
+  $('#modePill').classList.toggle('on', on);
+  $('#modeText').textContent = on ? 'AI mode on' : 'Template mode';
+}
+
+/* ---- type-specific fields ---- */
+function renderTypeFields() {
+  const type = TYPES[$('#type').value];
+  const box = $('#typeFields');
+  box.textContent = '';
+  const rows = [];
+  type.fields.forEach(f => {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const label = document.createElement('label');
+    label.htmlFor = 'f_' + f.id;
+    label.textContent = f.label;
+    wrap.appendChild(label);
+    let el;
+    if (f.type === 'select') {
+      el = document.createElement('select');
+      f.options.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; el.appendChild(op); });
+    } else {
+      el = document.createElement('input');
+      el.type = f.type === 'date' ? 'date' : 'text';
+      if (f.placeholder) el.placeholder = f.placeholder;
+    }
+    el.id = 'f_' + f.id;
+    el.dataset.key = f.id;
+    wrap.appendChild(el);
+    if (f.hint) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = f.hint; wrap.appendChild(h); }
+    rows.push({ f, wrap });
+  });
+  for (let i = 0; i < rows.length; i++) {
+    const cur = rows[i], next = rows[i + 1];
+    if ((cur.f.type === 'date' || cur.f.type === 'select') && next && (next.f.type === 'date' || next.f.type === 'select') && !cur.f.hint && !next.f.hint) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.appendChild(cur.wrap);
+      row.appendChild(next.wrap);
+      box.appendChild(row);
+      i++;
+    } else {
+      box.appendChild(cur.wrap);
+    }
+  }
+}
+
+function collectData() {
+  const d = {
+    recipient: $('#recipient').value,
+    sender: $('#sender').value,
+    phone: $('#phone').value,
+    email: $('#email').value,
+    details: $('#details').value
+  };
+  document.querySelectorAll('#typeFields [data-key]').forEach(el => { d[el.dataset.key] = el.value; });
+  return d;
+}
+
+/* ---- AI call ---- */
+async function callGemini(system, prompt) {
+  const key = LS.get('mc_key', '');
+  const model = LS.get('mc_model', DEFAULT_MODEL) || DEFAULT_MODEL;
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.7 }
+    })
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* non-JSON error body */ }
+  if (!res.ok) throw new Error((data && data.error && data.error.message) || ('Request failed (' + res.status + ')'));
+  const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+  const text = parts ? parts.map(p => p.text || '').join('').trim() : '';
+  if (!text) throw new Error('The AI returned an empty response. Please try again.');
+  return text;
+}
+
+/* ---- output ---- */
+function showResult(subject, body, source, notice) {
+  $('#empty').hidden = true;
+  $('#result').hidden = false;
+  $('#subject').value = subject;
+  $('#body').value = body;
+  $('#srcBadge').textContent = source;
+  const n = $('#notice');
+  n.hidden = !notice;
+  n.textContent = notice || '';
+  updateCount();
+  saveHistory(subject, body);
+}
+function updateCount() {
+  const words = ($('#body').value.trim().match(/\S+/g) || []).length;
+  $('#wc').textContent = words + (words === 1 ? ' word' : ' words');
+}
+
+function setBusy(btn, busy, idle) {
+  btn.disabled = busy;
+  btn.textContent = busy ? 'Working...' : idle;
+}
+
+async function runGenerate() {
+  const typeKey = $('#type').value, tone = $('#tone').value, length = $('#length').value;
+  const data = collectData();
+  const type = TYPES[typeKey];
+  const filled = type.fields.some(f => f.type !== 'select' && (data[f.id] || '').trim()) || data.details.trim();
+  if (!filled) { toast('Add a few details first, then generate.'); return; }
+  lastRun = { kind: 'gen' };
+  const btn = $('#genBtn');
+  setBusy(btn, true, 'Generate email');
+  try {
+    if (hasKey()) {
+      try {
+        const raw = await callGemini(SYSTEM_PROMPT, buildGeneratePrompt(typeKey, data, tone, length));
+        const p = parseEmail(raw);
+        showResult(p.subject || type.label, p.body, 'Written by AI', '');
+        return;
+      } catch (err) {
+        const t = generateTemplate(typeKey, data, tone, length);
+        showResult(t.subject, t.body, 'Template', 'AI could not be used (' + err.message + '). Showing a template-based email instead.');
+        return;
+      }
+    }
+    const t = generateTemplate(typeKey, data, tone, length);
+    showResult(t.subject, t.body, 'Template', '');
+  } finally {
+    setBusy(btn, false, 'Generate email');
+  }
+}
+
+async function runImprove() {
+  const draft = $('#draft').value.trim();
+  if (!draft) { toast('Paste your draft first.'); return; }
+  const tone = $('#impTone').value;
+  lastRun = { kind: 'imp' };
+  const btn = $('#impBtn');
+  setBusy(btn, true, 'Polish my email');
+  try {
+    if (hasKey()) {
+      try {
+        const raw = await callGemini(IMPROVE_PROMPT, 'Tone: ' + TONES[tone].label + '\n\nDraft:\n' + draft);
+        const p = parseEmail(raw);
+        showResult(p.subject, p.body, 'Polished by AI', '');
+        return;
+      } catch (err) {
+        showResult('', polishOffline(draft, tone), 'Basic cleanup', 'AI could not be used (' + err.message + '). Applied basic spelling and grammar cleanup instead.');
+        return;
+      }
+    }
+    showResult('', polishOffline(draft, tone), 'Basic cleanup', 'Basic cleanup only. Add a Gemini key in settings for a full professional rewrite.');
+  } finally {
+    setBusy(btn, false, 'Polish my email');
+  }
+}
+
+/* ---- history ---- */
+function loadHistory() { try { return JSON.parse(LS.get('mc_hist', '[]')) || []; } catch (e) { return []; } }
+function saveHistory(subject, body) {
+  const h = loadHistory();
+  h.unshift({ ts: Date.now(), subject: subject || '(no subject)', body });
+  LS.set('mc_hist', JSON.stringify(h.slice(0, 15)));
+}
+function openHistory() {
+  const list = $('#histList');
+  list.textContent = '';
+  const h = loadHistory();
+  if (!h.length) {
+    const li = document.createElement('li');
+    li.style.padding = '12px';
+    li.textContent = 'Nothing saved yet.';
+    list.appendChild(li);
+  }
+  h.forEach(item => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = item.subject;
+    const s = document.createElement('small');
+    s.textContent = new Date(item.ts).toLocaleString();
+    b.appendChild(s);
+    b.addEventListener('click', () => {
+      $('#empty').hidden = true; $('#result').hidden = false; $('#notice').hidden = true;
+      $('#subject').value = item.subject === '(no subject)' ? '' : item.subject;
+      $('#body').value = item.body;
+      $('#srcBadge').textContent = 'From history';
+      updateCount();
+      $('#historyDlg').close();
+    });
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  $('#historyDlg').showModal();
+}
+
+/* ---- actions ---- */
+function fullText() {
+  const s = $('#subject').value.trim();
+  return (s ? 'Subject: ' + s + '\n\n' : '') + $('#body').value;
+}
+async function copyEmail() {
+  const text = fullText();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Email copied to clipboard');
+  } catch (e) {
+    const ta = $('#body');
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); toast('Email body copied'); } catch (e2) { toast('Press Ctrl+C to copy'); }
+  }
+}
+function downloadEmail() {
+  const blob = new Blob([fullText()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  const name = ($('#subject').value.trim() || 'email').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 50) || 'email';
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function openMail() {
+  const url = 'mailto:?subject=' + encodeURIComponent($('#subject').value) + '&body=' + encodeURIComponent($('#body').value);
+  if (url.length > 1900) { toast('Email is long. Use Copy and paste it into your mail app.'); return; }
+  window.location.href = url;
+}
+
+/* ---- tabs ---- */
+function setTab(which) {
+  const gen = which === 'gen';
+  $('#tabGen').setAttribute('aria-selected', gen);
+  $('#tabImp').setAttribute('aria-selected', !gen);
+  $('#genForm').hidden = !gen;
+  $('#impForm').hidden = gen;
+}
+
+/* ---- init ---- */
+function init() {
+  const sel = $('#type');
+  Object.keys(TYPES).forEach(k => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = TYPES[k].label;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', renderTypeFields);
+  renderTypeFields();
+  refreshMode();
+
+  $('#genForm').addEventListener('submit', e => { e.preventDefault(); runGenerate(); });
+  $('#impForm').addEventListener('submit', e => { e.preventDefault(); runImprove(); });
+  $('#tabGen').addEventListener('click', () => setTab('gen'));
+  $('#tabImp').addEventListener('click', () => setTab('imp'));
+  $('#body').addEventListener('input', updateCount);
+  $('#copyBtn').addEventListener('click', copyEmail);
+  $('#dlBtn').addEventListener('click', downloadEmail);
+  $('#mailBtn').addEventListener('click', openMail);
+  $('#regenBtn').addEventListener('click', () => {
+    if (lastRun && lastRun.kind === 'imp') runImprove(); else runGenerate();
+  });
+
+  $('#modePill').addEventListener('click', () => {
+    $('#apiKey').value = LS.get('mc_key', '');
+    $('#model').value = LS.get('mc_model', '');
+    $('#settings').showModal();
+  });
+  $('#closeSettings').addEventListener('click', () => $('#settings').close());
+  $('#saveSettings').addEventListener('click', () => {
+    const k = $('#apiKey').value.trim(), m = $('#model').value.trim();
+    if (k) LS.set('mc_key', k); else LS.del('mc_key');
+    if (m) LS.set('mc_model', m); else LS.del('mc_model');
+    refreshMode();
+    $('#settings').close();
+    toast(k ? 'AI mode enabled' : 'Using template mode');
+  });
+  $('#clearKey').addEventListener('click', () => {
+    LS.del('mc_key'); $('#apiKey').value = ''; refreshMode(); toast('API key removed');
+  });
+  $('#historyBtn').addEventListener('click', openHistory);
+  $('#closeHist').addEventListener('click', () => $('#historyDlg').close());
+  $('#clearHist').addEventListener('click', () => { LS.del('mc_hist'); openHistory(); });
+}
+init();
+</script>
+</body>
+</html>
